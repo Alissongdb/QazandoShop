@@ -80,7 +80,6 @@ Atualmente, o projeto cobre login, cadastro de produtos e registro de movimenta�
 │           └── produto/      # Cenários de produto em Gherkin
 └── pom.xml                   # Dependências e configuração do projeto
 ```
-
 ---
 
 ## 🥒 Cenários automatizados
