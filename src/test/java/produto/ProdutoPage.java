@@ -1,15 +1,10 @@
 package produto;
 
+import base.BasePage;
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
-import org.openqa.selenium.support.ui.WebDriverWait;
-import utils.DriverFactory;
 
-import java.time.Duration;
-
-public class ProdutoPage {
+public class ProdutoPage extends BasePage {
 
     private final By linkNovoProduto = By.name("lnkNovoProduto");
     private final By nomeProduto = By.name("inpNomeProduto");
@@ -21,37 +16,28 @@ public class ProdutoPage {
     private final By botaoSalvar = By.name("btnSalvarProduto");
     private final By nomeProdutoNaLista = By.name("tdProdutoNome_1");
 
-    private final WebDriver driver;
-    private final WebDriverWait wait;
-
-    public ProdutoPage() {
-        this.driver = DriverFactory.getDriver();
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-    }
-
     public void acessarFormularioDeNovoProduto() {
-        wait.until(ExpectedConditions.elementToBeClickable(linkNovoProduto)).click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(nomeProduto));
+        clickElement(linkNovoProduto);
+        expectVisible(nomeProduto);
     }
 
     public void informarDadosGerais(String nome, String sku, String categoria) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(nomeProduto)).sendKeys(nome);
-        driver.findElement(skuProduto).sendKeys(sku);
-        new Select(driver.findElement(categoriaProduto)).selectByVisibleText(categoria);
+        expectVisible(nomeProduto).sendKeys(nome);
+        expectVisible(skuProduto).sendKeys(sku);
+        new Select(expectVisible(categoriaProduto)).selectByVisibleText(categoria);
     }
 
     public void informarEstoqueEPreco(String preco, String estoque) {
-        wait.until(ExpectedConditions.elementToBeClickable(abaEstoquePreco)).click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(precoProduto)).sendKeys(preco);
-        driver.findElement(estoqueProduto).sendKeys(estoque);
+        clickElement(abaEstoquePreco);
+        expectVisible(precoProduto).sendKeys(preco);
+        expectVisible(estoqueProduto).sendKeys(estoque);
     }
 
     public void salvar() {
-        wait.until(ExpectedConditions.elementToBeClickable(botaoSalvar)).click();
+        clickElement(botaoSalvar);
     }
 
     public boolean produtoCadastrado(String nome) {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(nomeProdutoNaLista))
-                .getText().equals(nome);
+        return expectVisible(nomeProdutoNaLista).getText().equals(nome);
     }
 }

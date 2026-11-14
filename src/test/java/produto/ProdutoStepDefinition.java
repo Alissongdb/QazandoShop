@@ -3,23 +3,11 @@ package produto;
 import io.cucumber.java.pt.Dado;
 import io.cucumber.java.pt.Entao;
 import io.cucumber.java.pt.Quando;
-import login.LoginPage;
 import org.junit.Assert;
 
 public class ProdutoStepDefinition {
 
-    private final LoginPage loginPage = new LoginPage();
     private final ProdutoPage produtoPage = new ProdutoPage();
-
-    @Dado("que estou autenticado no EstoqueLab com usuário {string} e senha {string}")
-    public void estouAutenticadoNoEstoqueLab(String usuario, String senha) {
-        loginPage.informarCredenciais(usuario, senha);
-        loginPage.solicitarEntrada();
-        Assert.assertTrue(
-                "A área de produtos não foi exibida após o login.",
-                loginPage.areaDeProdutosVisivel()
-        );
-    }
 
     @Dado("que acesso o formulário de novo produto")
     public void acessoFormularioDeNovoProduto() {

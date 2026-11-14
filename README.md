@@ -32,9 +32,9 @@
 
 Este projeto tem como objetivo praticar automação de testes web de ponta a ponta no **[EstoqueLab](https://estoquelab.netlify.app/)**, um sistema educacional de estoque criado para treinamento de QA. Os testes usam **Java**, **Selenium WebDriver**, **Cucumber** e a abordagem **BDD (Behavior Driven Development)**.
 
-Os cenários são escritos em **Gherkin** e executados no navegador pelo Selenium. Os seletores dos fluxos usam atributos `name`, facilitando a prática com elementos identificados de forma explícita.
+Os cenários são escritos em **Gherkin** e executados no navegador pelo Selenium. Os Page Objects usam atributos explícitos dos elementos, como `name` e `id`, e compartilham ações e esperas comuns por meio de `BasePage`.
 
-Atualmente, o projeto cobre o login com as credenciais de demonstração (`admin` / `123456`) e o cadastro de um produto. O EstoqueLab é um ambiente de simulação: os dados são temporários e devem ser fictícios.
+Atualmente, o projeto cobre login, cadastro de produtos e registro de movimentações de estoque. Antes de cada cenário, o hook realiza o login com as credenciais de demonstração (`admin` / `123456`). O cenário de movimentação cadastra um produto de apoio, registra uma saída e valida a mensagem e a presença do produto na grade. O EstoqueLab é um ambiente de simulação: os dados são temporários e devem ser fictícios.
 
 ---
 
@@ -69,11 +69,14 @@ Atualmente, o projeto cobre o login com as credenciais de demonstração (`admin
 ├── src
 │   └── test
 │       ├── java
+│       │   ├── base/         # Ações e esperas comuns dos Page Objects
 │       │   ├── login/        # Página, passos e runner do Cucumber
-│       │   ├── produto/      # Página e passos do cadastro de produtos
+│       │   ├── movimentacoes/# Página, passos e runner de movimentações
+│       │   ├── produto/      # Página, passos, factory e runner de produtos
 │       │   └── utils/        # Driver do navegador e hooks
 │       └── resources
 │           ├── login/        # Cenários de login em Gherkin
+│           ├── movimentacoes/# Cenários de movimentação em Gherkin
 │           └── produto/      # Cenários de produto em Gherkin
 └── pom.xml                   # Dependências e configuração do projeto
 ```
@@ -84,16 +87,22 @@ Atualmente, o projeto cobre o login com as credenciais de demonstração (`admin
 
 ```gherkin
 # language: pt
-Funcionalidade: Cadastro de produtos no EstoqueLab
+@movimentacoes
+Funcionalidade: Lancar uma movimentacao de estoque
 
-  Cenario: Cadastrar um novo produto
-    Dado que estou autenticado no EstoqueLab com usuário "admin" e senha "123456"
-    E que acesso o formulário de novo produto
-    Quando informo o produto "Caderno QA", SKU "QAT-001" e categoria "Livros"
-    E informo o preço "19,90" e o estoque "25"
-    E salvo o produto
-    Então o produto "Caderno QA" deve aparecer na lista
+  Cenario: Realizar uma movimentacao de estoque do tipo saida com sucesso
+    Dado que possuo um produto cadastrado
+    E que estou na tela de movimentacoes de estoque
+    E seleciono o produto
+    E seleciono o tipo da movimentacao saida
+    E seleciono a quantidade do produto
+    E seleciono o motivo da movimentacao
+    Quando clico no botao registrar movimentacao
+    Entao deve exibir a mensagem "Saída registrada com sucesso!"
+    E deve aparecer o registro da movimentacao na grid
 ```
+
+O produto usado pelo cenário é criado pela `ProdutoFactory`. Os Page Objects de login, produto e movimentações herdam de `BasePage`, que centraliza operações reutilizáveis como cliques, preenchimento de campos, seleção em combos, leitura de toast e espera por texto na grade.
 
 ---
 
@@ -133,15 +142,16 @@ mvn test
 |---|---|
 | Executar todos os cenários | `mvn test` |
 | Limpar e executar | `mvn clean test` |
-| Executar cenário de login | `mvn test -Dcucumber.filter.tags="@login"` |
-| Executar cenário de novo produto | `mvn test -Dcucumber.filter.tags="@novo-produto"` |
+| Executar cenário de login | `mvn -Dtest=LoginRunCucumber test` |
+| Executar cenário de novo produto | `mvn -Dtest=ProdutoRunCucumber test` |
+| Executar cenário de movimentações | `mvn -Dtest=MovimentacoesRunCucumber test` |
 | Executar um cenário por nome | `mvn test -Dcucumber.filter.name="Cadastrar um novo produto"` |
 
 ---
 
 ## 📊 Relatórios
 
-Ao final da execução, o Cucumber gera um relatório com o resultado de cada cenário e passo. Normalmente ele fica na pasta `target/`, e você abre o arquivo HTML no navegador.
+Ao final da execução, o Cucumber gera relatórios HTML na pasta `target/`: `cucumber-login-report.html`, `cucumber-produto-report.html` e `cucumber-movimentacoes-report.html`.
 
 ---
 

@@ -1,10 +1,7 @@
 # language: pt
 
 @login
-Funcionalidade: Acesso ao EstoqueLab
+Funcionalidade: Autenticação no EstoqueLab
 
-  Cenario: Entrar com credenciais de demonstração
-    Dado que estou na página inicial do EstoqueLab
-    Quando informo o usuário "admin" e a senha "123456"
-    E solicito a entrada
+  Cenario: Login padrão realizado antes de cada cenário
     Então devo visualizar a área de produtos
